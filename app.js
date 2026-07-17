@@ -6,7 +6,14 @@
      ============================================================ */
   const DICT = {
     fr: {
-      install_btn: "Installer l'app",
+      install_btn: "Installer Web2Apk",
+      install_btn_hero: "Installer Web2Apk sur cet appareil",
+      install_btn_ios: "Ajouter à l'écran d'accueil",
+      ios_eyebrow: "INSTALLATION SUR IPHONE / IPAD",
+      ios_title: "Ajoutez Web2Apk à votre écran d'accueil",
+      ios_step1: "1. Appuyez sur le bouton Partager en bas de Safari.",
+      ios_step2: "2. Faites défiler et appuyez sur « Sur l'écran d'accueil ».",
+      ios_step3: "3. Appuyez sur « Ajouter ». L'icône Web2Apk apparaît sur votre écran d'accueil, comme une vraie app.",
       eyebrow: "Atelier d'empaquetage local — 100% hors ligne",
       headline: "Transformez une adresse web en colis d'application",
       lede: "Entrez une URL, un nom, un logo. Web2Apk imprime l'étiquette, scelle le manifeste et vous remet le paquet PWA — manifest.json + service worker — prêt à expédier sur votre hébergement.",
@@ -54,7 +61,14 @@
       toast_installed: "Application installée avec succès !"
     },
     en: {
-      install_btn: "Install app",
+      install_btn: "Install Web2Apk",
+      install_btn_hero: "Install Web2Apk on this device",
+      install_btn_ios: "Add to Home Screen",
+      ios_eyebrow: "INSTALL ON IPHONE / IPAD",
+      ios_title: "Add Web2Apk to your Home Screen",
+      ios_step1: "1. Tap the Share button at the bottom of Safari.",
+      ios_step2: "2. Scroll down and tap \"Add to Home Screen\".",
+      ios_step3: "3. Tap \"Add\". The Web2Apk icon appears on your home screen, just like a real app.",
       eyebrow: "Local packaging workshop — 100% offline",
       headline: "Turn any website address into an app package",
       lede: "Enter a URL, a name, a logo. Web2Apk prints the label, seals the manifest and hands you the PWA parcel — manifest.json + service worker — ready to ship on your hosting.",
@@ -251,15 +265,36 @@
   }
 
   /* ============================================================
-     7. Installation PWA native (beforeinstallprompt)
+     7. Installation PWA native (beforeinstallprompt) + repli iOS
      ============================================================ */
   const installBtn = document.getElementById('installBtn');
+  const installBtnHero = document.getElementById('installBtnHero');
+  const iosInstallBtn = document.getElementById('iosInstallBtn');
+  const iosModal = document.getElementById('iosModal');
+  const iosModalClose = document.getElementById('iosModalClose');
+  const installButtons = [installBtn, installBtnHero];
+
+  function showInstallButtons(){
+    installButtons.forEach(b => b.classList.remove('is-hidden'));
+  }
+  function hideInstallButtons(){
+    installButtons.forEach(b => b.classList.add('is-hidden'));
+  }
+  function isStandalone(){
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
+  function isIos(){
+    return /iphone|ipad|ipod/i.test(window.navigator.userAgent) &&
+      !window.MSStream;
+  }
+
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     state.deferredPrompt = e;
-    installBtn.classList.remove('is-hidden');
+    if (!isStandalone()) showInstallButtons();
   });
-  installBtn.addEventListener('click', async () => {
+
+  async function triggerInstall(){
     if (!state.deferredPrompt) return;
     state.deferredPrompt.prompt();
     const choice = await state.deferredPrompt.userChoice;
@@ -267,13 +302,35 @@
       showToast(t('toast_installed'), 'success');
     }
     state.deferredPrompt = null;
-    installBtn.classList.add('is-hidden');
-  });
+    hideInstallButtons();
+  }
+  installBtn.addEventListener('click', triggerInstall);
+  installBtnHero.addEventListener('click', triggerInstall);
+
   window.addEventListener('appinstalled', () => {
-    installBtn.classList.add('is-hidden');
+    hideInstallButtons();
+    showToast(t('toast_installed'), 'success');
   });
-  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
-    installBtn.classList.add('is-hidden');
+
+  // iOS Safari ne déclenche jamais beforeinstallprompt : on propose un bouton
+  // dédié qui explique la procédure manuelle "Partager > Sur l'écran d'accueil".
+  if (isIos() && !isStandalone()) {
+    iosInstallBtn.classList.remove('is-hidden');
+  }
+  iosInstallBtn.addEventListener('click', () => { iosModal.hidden = false; });
+  iosModalClose.addEventListener('click', () => { iosModal.hidden = true; });
+  iosModal.addEventListener('click', (e) => { if (e.target === iosModal) iosModal.hidden = true; });
+
+  if (isStandalone()) {
+    hideInstallButtons();
+  }
+
+  // Enregistrement du service worker DU SITE WEB2APK lui-même
+  // (rend l'outil installable et utilisable hors-ligne).
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
   }
 
   /* ============================================================

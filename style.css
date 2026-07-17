@@ -162,8 +162,25 @@ html[data-theme="dark"] .theme-icon--moon{ opacity:1; transform:scale(1) rotate(
   font-family:var(--font-mono); font-size:.8rem; font-weight:600;
   background:var(--paper-raised); border:1px dashed var(--line-strong);
   color:var(--ink-soft); padding:8px 14px; border-radius:999px;
+  margin-bottom:16px;
 }
 #quotaCount{ color:var(--stamp); font-weight:700; }
+
+.btn--install-hero{
+  display:flex; width:100%; max-width:420px; padding:14px 18px; font-size:.95rem;
+  margin-top:4px;
+}
+@media (min-width: 561px){
+  .btn--install-hero{ width:auto; }
+}
+
+.ios-steps{
+  list-style:none; margin:0; padding:0; text-align:left;
+  display:flex; flex-direction:column; gap:10px; font-size:.9rem; color:var(--ink-soft);
+}
+.ios-steps li{
+  background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:10px 12px;
+}
 
 .workshop{
   display:grid; grid-template-columns:1.05fr .95fr; gap:28px; align-items:start;
