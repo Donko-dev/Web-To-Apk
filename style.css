@@ -302,6 +302,9 @@ html[data-theme="dark"] .site-footer__tear{ border-top-color:var(--line-strong);
   position:fixed; inset:0; background:rgba(20,15,8,.6);
   display:flex; align-items:center; justify-content:center; z-index:100; padding:20px;
 }
+.paywall[hidden]{
+  display:none;
+}
 .paywall__card{
   position:relative; background:var(--paper-raised); border:1px solid var(--line-strong);
   border-radius:var(--radius); padding:30px 26px; max-width:380px; width:100%;
