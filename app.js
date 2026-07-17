@@ -27,17 +27,15 @@
       guide_title: "Guide d'utilisation — de l'URL au paquet installé",
       guide_intro: "Suivez ces étapes pour activer votre PWA sur votre propre hébergement, une fois le fichier .zip téléchargé.",
       guide_1_title: "Téléchargez votre colis",
-      guide_1_text: "Remplissez le formulaire ci-dessus et cliquez sur « Générer ». Un fichier .zip contenant manifest.json, sw.js et votre logo est téléchargé instantanément sur votre appareil.",
+      guide_1_text: "Remplissez le formulaire ci-dessus et cliquez sur « Générer ». Un fichier .zip contenant sw.js, pwa-loader.js, manifest.json et votre logo est téléchargé instantanément sur votre appareil.",
       guide_2_title: "Décompressez l'archive",
-      guide_2_text: "Extrayez le contenu du .zip. Vous obtenez deux fichiers essentiels : manifest.json (identité de l'app) et sw.js (mise en cache hors-ligne).",
-      guide_3_title: "Placez les fichiers sur votre hébergement",
-      guide_3_text: "Copiez manifest.json et sw.js à la racine du site déjà en ligne à l'URL que vous avez indiquée (même dossier que votre index.html).",
-      guide_4_title: "Reliez le manifeste à vos pages",
-      guide_4_text: 'Dans le <head> de chaque page HTML, ajoutez : <link rel="manifest" href="/manifest.json">.',
-      guide_5_title: "Enregistrez le service worker",
-      guide_5_text: "Ajoutez ce script avant la fin du <body> : navigator.serviceWorker.register('/sw.js'). Votre site devient alors installable.",
-      guide_6_title: "Installez sur votre écran d'accueil",
-      guide_6_text: "Ouvrez votre site sur mobile : une invite « Ajouter à l'écran d'accueil » apparaît. Votre application est prête, comme une app native.",
+      guide_2_text: "Extrayez le contenu du .zip. Vous obtenez trois fichiers : sw.js et pwa-loader.js (à installer), et manifest.json (fourni en référence, pas obligatoire).",
+      guide_3_title: "Placez 2 fichiers sur votre hébergement",
+      guide_3_text: "Copiez sw.js et pwa-loader.js à la racine du site déjà en ligne, dans le même dossier que votre page d'accueil (via FTP, cPanel, ou l'outil de fichiers de votre hébergeur).",
+      guide_4_title: "Ajoutez UNE SEULE ligne de code",
+      guide_4_text: 'Collez cette ligne n\'importe où sur votre page : <script src="pwa-loader.js"></script>. Sur WordPress, Wix ou Blogger, utilisez la zone « code personnalisé » du site. Pas besoin de toucher au <head> ni au <body> : le script s\'occupe de tout, automatiquement.',
+      guide_5_title: "Installez sur votre écran d'accueil",
+      guide_5_text: "Ouvrez votre site sur mobile : une invite « Ajouter à l'écran d'accueil » apparaît. Votre application est prête, comme une app native.",
       powered_by: "Powered by <strong>EMPIRE CODE</strong>",
       shop_btn: "BOUTIQUE DE EMPIRE CODE",
       contact_text: "Vous souhaitez des outils personnalisés, hors serveur, hors base de données et fonctionnant hors connexion ? Veuillez nous contacter.",
@@ -77,17 +75,15 @@
       guide_title: "User guide — from URL to installed package",
       guide_intro: "Follow these steps to activate your PWA on your own hosting once the .zip file is downloaded.",
       guide_1_title: "Download your parcel",
-      guide_1_text: "Fill in the form above and click \"Generate\". A .zip file containing manifest.json, sw.js and your logo is downloaded instantly to your device.",
+      guide_1_text: "Fill in the form above and click \"Generate\". A .zip file containing sw.js, pwa-loader.js, manifest.json and your logo is downloaded instantly to your device.",
       guide_2_title: "Unzip the archive",
-      guide_2_text: "Extract the contents of the .zip. You get two essential files: manifest.json (app identity) and sw.js (offline caching).",
-      guide_3_title: "Place the files on your hosting",
-      guide_3_text: "Copy manifest.json and sw.js to the root of the site already online at the URL you provided (same folder as your index.html).",
-      guide_4_title: "Link the manifest to your pages",
-      guide_4_text: 'In the <head> of every HTML page, add: <link rel="manifest" href="/manifest.json">.',
-      guide_5_title: "Register the service worker",
-      guide_5_text: "Add this script before the end of <body>: navigator.serviceWorker.register('/sw.js'). Your site then becomes installable.",
-      guide_6_title: "Install on your home screen",
-      guide_6_text: "Open your site on mobile: an \"Add to Home Screen\" prompt appears. Your application is ready, just like a native app.",
+      guide_2_text: "Extract the contents of the .zip. You get three files: sw.js and pwa-loader.js (to install), plus manifest.json (included for reference, not required).",
+      guide_3_title: "Place 2 files on your hosting",
+      guide_3_text: "Copy sw.js and pwa-loader.js to the root of your live site, in the same folder as your homepage (via FTP, cPanel, or your host's file manager).",
+      guide_4_title: "Add ONE single line of code",
+      guide_4_text: 'Paste this line anywhere on your page: <script src="pwa-loader.js"></script>. On WordPress, Wix or Blogger, use the site\'s "custom code" area. No need to touch the <head> or <body>: the script handles everything automatically.',
+      guide_5_title: "Install on your home screen",
+      guide_5_text: "Open your site on mobile: an \"Add to Home Screen\" prompt appears. Your application is ready, just like a native app.",
       powered_by: "Powered by <strong>EMPIRE CODE</strong>",
       shop_btn: "EMPIRE CODE STORE",
       contact_text: "Looking for custom tools, serverless, database-free and fully offline? Please get in touch.",
@@ -389,13 +385,50 @@ self.addEventListener("fetch", (event) => {
 });
 `;
 
+    // pwa-loader.js — UN SEUL fichier à inclure via une UNE seule ligne de code.
+    // Il fait tout le travail à la place de l'utilisateur :
+    // 1) il crée et attache lui-même le lien vers le manifeste (pas besoin d'éditer le <head>),
+    // 2) il enregistre le service worker (pas besoin d'éditer avant le </body>).
+    const loaderContent = `// pwa-loader.js — généré par Web2Apk
+// Une seule ligne à ajouter sur votre site, n'importe où sur la page :
+//   <script src="pwa-loader.js"></script>
+// Ce script s'occupe de tout : manifeste + service worker.
+(function () {
+  var manifest = ${JSON.stringify(manifest)};
+
+  try {
+    var blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+    var link = document.createElement("link");
+    link.rel = "manifest";
+    link.href = URL.createObjectURL(blob);
+    document.head.appendChild(link);
+  } catch (e) {
+    // Repli : si les Blob/URL ne sont pas disponibles, on pointe vers manifest.json
+    // (doit alors être présent au même endroit que ce script).
+    var fallbackLink = document.createElement("link");
+    fallbackLink.rel = "manifest";
+    fallbackLink.href = "manifest.json";
+    document.head.appendChild(fallbackLink);
+  }
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function (err) {
+        console.warn("Web2Apk: échec de l'enregistrement du service worker", err);
+      });
+    });
+  }
+})();
+`;
+
     const readme = state.lang === 'fr'
-      ? `WEB2APK — Instructions rapides\n\n1. Copiez manifest.json, sw.js et les icônes à la racine de ${url}\n2. Ajoutez dans le <head> : <link rel="manifest" href="/manifest.json">\n3. Ajoutez avant </body> : navigator.serviceWorker.register('/sw.js')\n4. Ouvrez le site sur mobile et installez-le depuis le navigateur.\n\nGénéré hors-ligne par Web2Apk — Powered by EMPIRE CODE.`
-      : `WEB2APK — Quick instructions\n\n1. Copy manifest.json, sw.js and the icons to the root of ${url}\n2. Add in <head>: <link rel="manifest" href="/manifest.json">\n3. Add before </body>: navigator.serviceWorker.register('/sw.js')\n4. Open the site on mobile and install it from the browser.\n\nGenerated offline by Web2Apk — Powered by EMPIRE CODE.`;
+      ? `WEB2APK — Instructions rapides (sans code)\n\n1. Copiez sw.js et pwa-loader.js (et les icônes) à la racine de ${url} — même dossier que votre page d'accueil.\n2. Ajoutez UNE SEULE ligne n'importe où sur votre page :\n   <script src="pwa-loader.js"></script>\n   (sur WordPress, Wix, Blogger... collez-la dans la zone « code personnalisé » / « scripts » du site.)\n3. Ouvrez le site sur mobile : une invite « Ajouter à l'écran d'accueil » apparaît. C'est prêt.\n\nAucune autre modification n'est nécessaire : ce script gère seul le manifeste et le service worker.\nmanifest.json est fourni en plus à titre de référence, mais n'est pas obligatoire.\n\nGénéré hors-ligne par Web2Apk — Powered by EMPIRE CODE.`
+      : `WEB2APK — Quick instructions (no coding required)\n\n1. Copy sw.js and pwa-loader.js (and the icons) to the root of ${url} — same folder as your homepage.\n2. Add ONE SINGLE line anywhere on your page:\n   <script src="pwa-loader.js"></script>\n   (on WordPress, Wix, Blogger... paste it in the "custom code" / "scripts" area.)\n3. Open the site on mobile: an "Add to Home Screen" prompt appears. Done.\n\nNo other changes are needed: this script handles the manifest and the service worker on its own.\nmanifest.json is also included for reference, but is not required.\n\nGenerated offline by Web2Apk — Powered by EMPIRE CODE.`;
 
     const zip = new JSZip();
     zip.file("manifest.json", JSON.stringify(manifest, null, 2));
     zip.file("sw.js", swContent);
+    zip.file("pwa-loader.js", loaderContent);
     zip.file("README.txt", readme);
 
     if (state.logoBlob) {

@@ -151,7 +151,7 @@
           <div class="ticket__foot">
             <div>
               <span class="ticket__label" data-i18n="ticket_manifest">CONTENU</span>
-              <span class="mono">manifest.json · sw.js</span>
+              <span class="mono">sw.js · pwa-loader.js</span>
             </div>
             <div class="ticket__price" id="ticketPrice">
               <span class="ticket__label" data-i18n="ticket_status_free">GRATUIT</span>
@@ -173,42 +173,35 @@
           <span class="steps__tag">01</span>
           <div>
             <h3 data-i18n="guide_1_title">Téléchargez votre colis</h3>
-            <p data-i18n="guide_1_text">Remplissez le formulaire ci-dessus et cliquez sur « Générer ». Un fichier .zip contenant manifest.json, sw.js et votre logo est téléchargé instantanément sur votre appareil.</p>
+            <p data-i18n="guide_1_text">Remplissez le formulaire ci-dessus et cliquez sur « Générer ». Un fichier .zip contenant sw.js, pwa-loader.js, manifest.json et votre logo est téléchargé instantanément sur votre appareil.</p>
           </div>
         </li>
         <li>
           <span class="steps__tag">02</span>
           <div>
             <h3 data-i18n="guide_2_title">Décompressez l'archive</h3>
-            <p data-i18n="guide_2_text">Extrayez le contenu du .zip. Vous obtenez deux fichiers essentiels : manifest.json (identité de l'app) et sw.js (mise en cache hors-ligne).</p>
+            <p data-i18n="guide_2_text">Extrayez le contenu du .zip. Vous obtenez trois fichiers : sw.js et pwa-loader.js (à installer), et manifest.json (fourni en référence, pas obligatoire).</p>
           </div>
         </li>
         <li>
           <span class="steps__tag">03</span>
           <div>
-            <h3 data-i18n="guide_3_title">Placez les fichiers sur votre hébergement</h3>
-            <p data-i18n="guide_3_text">Copiez manifest.json et sw.js à la racine du site déjà en ligne à l'URL que vous avez indiquée (même dossier que votre index.html).</p>
+            <h3 data-i18n="guide_3_title">Placez 2 fichiers sur votre hébergement</h3>
+            <p data-i18n="guide_3_text">Copiez sw.js et pwa-loader.js à la racine du site déjà en ligne, dans le même dossier que votre page d'accueil (via FTP, cPanel, ou l'outil de fichiers de votre hébergeur).</p>
           </div>
         </li>
         <li>
           <span class="steps__tag">04</span>
           <div>
-            <h3 data-i18n="guide_4_title">Reliez le manifeste à vos pages</h3>
-            <p data-i18n="guide_4_text">Dans le &lt;head&gt; de chaque page HTML, ajoutez : &lt;link rel="manifest" href="/manifest.json"&gt;.</p>
+            <h3 data-i18n="guide_4_title">Ajoutez UNE SEULE ligne de code</h3>
+            <p data-i18n="guide_4_text">Collez cette ligne n'importe où sur votre page : &lt;script src="pwa-loader.js"&gt;&lt;/script&gt;. Sur WordPress, Wix ou Blogger, utilisez la zone « code personnalisé » du site. Pas besoin de toucher au &lt;head&gt; ni au &lt;body&gt; : le script s'occupe de tout, automatiquement.</p>
           </div>
         </li>
         <li>
           <span class="steps__tag">05</span>
           <div>
-            <h3 data-i18n="guide_5_title">Enregistrez le service worker</h3>
-            <p data-i18n="guide_5_text">Ajoutez ce script avant la fin du &lt;body&gt; : navigator.serviceWorker.register('/sw.js'). Votre site devient alors installable.</p>
-          </div>
-        </li>
-        <li>
-          <span class="steps__tag">06</span>
-          <div>
-            <h3 data-i18n="guide_6_title">Installez sur votre écran d'accueil</h3>
-            <p data-i18n="guide_6_text">Ouvrez votre site sur mobile : une invite « Ajouter à l'écran d'accueil » apparaît. Votre application est prête, comme une app native.</p>
+            <h3 data-i18n="guide_5_title">Installez sur votre écran d'accueil</h3>
+            <p data-i18n="guide_5_text">Ouvrez votre site sur mobile : une invite « Ajouter à l'écran d'accueil » apparaît. Votre application est prête, comme une app native.</p>
           </div>
         </li>
       </ol>
