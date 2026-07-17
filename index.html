@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Web 2 Apk — Empaquetez votre site en application</title>
+<meta name="description" content="Convertissez n'importe quel site web en application installable (PWA) en quelques secondes, 100% hors ligne.">
+<meta name="theme-color" content="#C1440E">
+<link rel="manifest" href="data:application/json,{}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ ICÔNE APP (SVG maison) — utilisée pour le logo et l'icône PWA ============ -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="icon-crate" viewBox="0 0 64 64">
+    <rect x="4" y="20" width="56" height="38" rx="3" fill="currentColor" opacity="0.14"/>
+    <path d="M4 20 L32 6 L60 20 L32 34 Z" fill="currentColor"/>
+    <path d="M4 20 L32 34 L32 58 L4 44 Z" fill="currentColor" opacity="0.75"/>
+    <path d="M60 20 L32 34 L32 58 L60 44 Z" fill="currentColor" opacity="0.55"/>
+    <path d="M18 13 L46 27" stroke="currentColor" stroke-width="2" opacity="0.4"/>
+  </symbol>
+  <symbol id="icon-install" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v3M12 19v3M22 12h-3M5 12H2M19.1 4.9l-2.1 2.1M7 17l-2.1 2.1M19.1 19.1L17 17M7 7 4.9 4.9"/></g></symbol>
+  <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" fill="currentColor"/></symbol>
+  <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-whatsapp" viewBox="0 0 24 24"><path fill="currentColor" d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.6.1-.2.3-.7.9-.8 1-.2.2-.3.2-.5.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.5.1-.6l.4-.5c.1-.1.2-.3.2-.4.1-.2 0-.3 0-.5-.1-.1-.6-1.5-.8-2-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s1 2.5 1.1 2.7c.1.2 2 3 4.8 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3z"/><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18.2a8.1 8.1 0 0 1-4.2-1.1l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></symbol>
+  <symbol id="icon-mail" viewBox="0 0 24 24"><path d="M3 6h18v12H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
+
+<!-- ============ HEADER ============ -->
+<header class="topbar">
+  <div class="topbar__inner">
+    <div class="brand">
+      <span class="brand__mark"><svg width="26" height="26"><use href="#icon-crate"/></svg></span>
+      <span class="brand__name">Web<span class="brand__accent">2</span>Apk</span>
+    </div>
+
+    <div class="topbar__controls">
+      <button id="installBtn" class="btn btn--install is-hidden" type="button">
+        <svg width="16" height="16"><use href="#icon-install"/></svg>
+        <span data-i18n="install_btn">Installer l'app</span>
+      </button>
+
+      <select id="currencySelect" class="select select--pill" aria-label="Devise">
+        <option value="XOF">FCFA</option>
+        <option value="EUR">EUR</option>
+        <option value="USD">USD</option>
+      </select>
+
+      <select id="langSelect" class="select select--pill" aria-label="Langue">
+        <option value="fr">FR</option>
+        <option value="en">EN</option>
+      </select>
+
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="Basculer thème">
+        <svg width="18" height="18" class="theme-icon theme-icon--sun"><use href="#icon-sun"/></svg>
+        <svg width="18" height="18" class="theme-icon theme-icon--moon"><use href="#icon-moon"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ HERO / OUTIL ============ -->
+  <section class="hero">
+    <div class="hero__inner">
+      <div class="hero__intro">
+        <p class="eyebrow" data-i18n="eyebrow">Atelier d'empaquetage local — 100% hors ligne</p>
+        <h1 class="headline" data-i18n="headline">Transformez une adresse web en colis d'application</h1>
+        <p class="lede" data-i18n="lede">Entrez une URL, un nom, un logo. Web2Apk imprime l'étiquette, scelle le manifeste et vous remet le paquet PWA — manifest.json + service worker — prêt à expédier sur votre hébergement.</p>
+        <div class="quota-pill" id="quotaPill">
+          <svg width="14" height="14"><use href="#icon-lock"/></svg>
+          <span><span id="quotaCount">5</span> <span data-i18n="quota_left">génération(s) gratuite(s) restante(s)</span></span>
+        </div>
+      </div>
+
+      <div class="workshop">
+        <!-- FORMULAIRE -->
+        <form id="genForm" class="form-card" novalidate>
+          <div class="field">
+            <label for="siteUrl" data-i18n="lbl_url">URL du site web</label>
+            <input type="url" id="siteUrl" placeholder="https://mon-site.com" required>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="appName" data-i18n="lbl_name">Nom de l'application</label>
+              <input type="text" id="appName" placeholder="Mon Application" maxlength="45" required>
+            </div>
+            <div class="field">
+              <label for="shortName" data-i18n="lbl_short">Nom court</label>
+              <input type="text" id="shortName" placeholder="MonApp" maxlength="12" required>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="themeColor" data-i18n="lbl_theme_color">Couleur du thème</label>
+              <input type="color" id="themeColor" value="#C1440E">
+            </div>
+            <div class="field">
+              <label for="bgColor" data-i18n="lbl_bg_color">Couleur de fond</label>
+              <input type="color" id="bgColor" value="#0D0F10">
+            </div>
+          </div>
+          <div class="field">
+            <label data-i18n="lbl_logo">Logo de l'application (PNG/JPG, carré recommandé)</label>
+            <label for="logoFile" class="dropzone" id="dropzone">
+              <svg width="20" height="20"><use href="#icon-upload"/></svg>
+              <span id="dropzoneText" data-i18n="dropzone_text">Cliquez ou déposez une image ici</span>
+            </label>
+            <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
+          </div>
+
+          <p class="form-error" id="formError" role="alert"></p>
+
+          <button type="submit" class="btn btn--stamp" id="generateBtn">
+            <span data-i18n="generate_btn">Générer le colis .zip</span>
+          </button>
+        </form>
+
+        <!-- ÉTIQUETTE D'EXPÉDITION (élément signature) -->
+        <div class="ticket" id="ticket" aria-hidden="true">
+          <div class="ticket__hole ticket__hole--tl"></div>
+          <div class="ticket__hole ticket__hole--tr"></div>
+          <div class="ticket__hole ticket__hole--bl"></div>
+          <div class="ticket__hole ticket__hole--br"></div>
+
+          <div class="ticket__head">
+            <span data-i18n="ticket_eyebrow">COLIS NUMÉRIQUE</span>
+            <span id="ticketId">#WA-000000</span>
+          </div>
+
+          <div class="ticket__body">
+            <div class="ticket__icon" id="ticketIcon">
+              <svg width="30" height="30"><use href="#icon-crate"/></svg>
+            </div>
+            <div class="ticket__meta">
+              <strong id="ticketName" data-i18n="ticket_placeholder_name">Mon Application</strong>
+              <span id="ticketUrl" class="mono">votre-site.com</span>
+            </div>
+          </div>
+
+          <div class="ticket__barcode" id="ticketBarcode" aria-hidden="true"></div>
+
+          <div class="ticket__perforation"></div>
+
+          <div class="ticket__foot">
+            <div>
+              <span class="ticket__label" data-i18n="ticket_manifest">CONTENU</span>
+              <span class="mono">manifest.json · sw.js</span>
+            </div>
+            <div class="ticket__price" id="ticketPrice">
+              <span class="ticket__label" data-i18n="ticket_status_free">GRATUIT</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COMMENT ÇA MARCHE ============ -->
+  <section class="steps" id="guide">
+    <div class="steps__inner">
+      <h2 data-i18n="guide_title">Guide d'utilisation — de l'URL au paquet installé</h2>
+      <p class="steps__intro" data-i18n="guide_intro">Suivez ces étapes pour activer votre PWA sur votre propre hébergement, une fois le fichier .zip téléchargé.</p>
+
+      <ol class="steps__list">
+        <li>
+          <span class="steps__tag">01</span>
+          <div>
+            <h3 data-i18n="guide_1_title">Téléchargez votre colis</h3>
+            <p data-i18n="guide_1_text">Remplissez le formulaire ci-dessus et cliquez sur « Générer ». Un fichier .zip contenant manifest.json, sw.js et votre logo est téléchargé instantanément sur votre appareil.</p>
+          </div>
+        </li>
+        <li>
+          <span class="steps__tag">02</span>
+          <div>
+            <h3 data-i18n="guide_2_title">Décompressez l'archive</h3>
+            <p data-i18n="guide_2_text">Extrayez le contenu du .zip. Vous obtenez deux fichiers essentiels : manifest.json (identité de l'app) et sw.js (mise en cache hors-ligne).</p>
+          </div>
+        </li>
+        <li>
+          <span class="steps__tag">03</span>
+          <div>
+            <h3 data-i18n="guide_3_title">Placez les fichiers sur votre hébergement</h3>
+            <p data-i18n="guide_3_text">Copiez manifest.json et sw.js à la racine du site déjà en ligne à l'URL que vous avez indiquée (même dossier que votre index.html).</p>
+          </div>
+        </li>
+        <li>
+          <span class="steps__tag">04</span>
+          <div>
+            <h3 data-i18n="guide_4_title">Reliez le manifeste à vos pages</h3>
+            <p data-i18n="guide_4_text">Dans le &lt;head&gt; de chaque page HTML, ajoutez : &lt;link rel="manifest" href="/manifest.json"&gt;.</p>
+          </div>
+        </li>
+        <li>
+          <span class="steps__tag">05</span>
+          <div>
+            <h3 data-i18n="guide_5_title">Enregistrez le service worker</h3>
+            <p data-i18n="guide_5_text">Ajoutez ce script avant la fin du &lt;body&gt; : navigator.serviceWorker.register('/sw.js'). Votre site devient alors installable.</p>
+          </div>
+        </li>
+        <li>
+          <span class="steps__tag">06</span>
+          <div>
+            <h3 data-i18n="guide_6_title">Installez sur votre écran d'accueil</h3>
+            <p data-i18n="guide_6_text">Ouvrez votre site sur mobile : une invite « Ajouter à l'écran d'accueil » apparaît. Votre application est prête, comme une app native.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__row">
+      <div class="brand brand--footer">
+        <span class="brand__mark"><svg width="20" height="20"><use href="#icon-crate"/></svg></span>
+        <span class="brand__name">Web<span class="brand__accent">2</span>Apk</span>
+      </div>
+      <p class="powered" data-i18n="powered_by">Powered by <strong>EMPIRE CODE</strong></p>
+      <a class="btn btn--outline" href="https://empirecode.mychariow.co/" target="_blank" rel="noopener noreferrer" data-i18n="shop_btn">BOUTIQUE DE EMPIRE CODE</a>
+    </div>
+
+    <div class="site-footer__tear"></div>
+
+    <div class="site-footer__contact">
+      <p data-i18n="contact_text">Vous souhaitez des outils personnalisés, hors serveur, hors base de données et fonctionnant hors connexion ? Veuillez nous contacter.</p>
+      <div class="contact-buttons">
+        <a class="btn btn--whatsapp" href="https://wa.me/2290196809106" target="_blank" rel="noopener noreferrer">
+          <svg width="18" height="18"><use href="#icon-whatsapp"/></svg> WhatsApp
+        </a>
+        <a class="btn btn--mail" href="mailto:empiredonko@gmail.com">
+          <svg width="18" height="18"><use href="#icon-mail"/></svg> Email
+        </a>
+      </div>
+    </div>
+
+    <p class="legal" data-i18n="legal_text">© 2026 Web2Apk — Empire Code. Tous droits réservés. Aucune donnée n'est envoyée à un serveur : tout se passe sur votre appareil.</p>
+  </div>
+</footer>
+
+<!-- ============ MODALE DE PAIEMENT (KKIAPAY) ============ -->
+<div class="paywall" id="paywall" hidden>
+  <div class="paywall__card">
+    <button class="paywall__close" id="paywallClose" type="button" aria-label="Fermer">&times;</button>
+    <span class="ticket__label" data-i18n="paywall_eyebrow">QUOTA GRATUIT ÉPUISÉ</span>
+    <h3 data-i18n="paywall_title">Débloquez cette génération</h3>
+    <p data-i18n="paywall_text">Vos 5 générations gratuites sont utilisées. Chaque génération supplémentaire est facturée pour continuer à empaqueter vos sites.</p>
+    <p class="paywall__price" id="paywallPrice">1000 FCFA</p>
+    <button class="btn btn--stamp" id="payBtn" type="button" data-i18n="paywall_pay_btn">Payer et débloquer</button>
+    <p class="paywall__note" data-i18n="paywall_note">Paiement sécurisé via Kkiapay (Mobile Money / Carte bancaire).</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ============ CDN — JSZip & Kkiapay (les seules dépendances externes) ============ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.kkiapay.me/k.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
